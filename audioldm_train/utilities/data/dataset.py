@@ -1,12 +1,9 @@
 import sys
 
-sys.path.append("src")
 import os
 import pandas as pd
 import yaml
-import audioldm_train.utilities.audio as Audio
-from audioldm_train.utilities.tools import load_json
-from audioldm_train.dataset_plugin import *
+
 from librosa.filters import mel as librosa_mel_fn
 
 import random
@@ -16,6 +13,14 @@ import torch
 import numpy as np
 import torchaudio
 import json
+
+
+# Add project root to system path
+sys.path.append(os.path.join(os.path.dirname(__file__), ".."))
+
+import audioldm_train.utilities.audio as Audio
+from audioldm_train.utilities.tools import load_json
+from audioldm_train.dataset_plugin import *
 
 
 def dynamic_range_compression_torch(x, C=1, clip_val=1e-5):
@@ -148,18 +153,22 @@ class AudioDataset(Dataset):
         while True:
             try:
                 label_indices = np.zeros(self.label_num, dtype=np.float32)
+                # Get data item
                 datum = self.data[index]
-                (
-                    log_mel_spec,
-                    stft,
-                    waveform,
-                    random_start,
-                ) = self.read_audio_file(datum["wav"])
+                # Read and process audio file
+                log_mel_spec, stft, waveform, random_start = self.read_audio_file(datum["wav"])
+                
+                # datum = self.data[index]
+                # (
+                #     log_mel_spec,
+                #     stft,
+                #     waveform,
+                #     random_start,
+                # ) = self.read_audio_file(datum["wav"])
                 mix_datum = None
                 if self.label_num > 0 and "labels" in datum.keys():
                     for label_str in datum["labels"].split(","):
                         label_indices[int(self.index_dict[label_str])] = 1.0
-
                 # If the key "label" is not in the metadata, return all zero vector
                 label_indices = torch.FloatTensor(label_indices)
                 break
@@ -453,15 +462,16 @@ class AudioDataset(Dataset):
 
         if self.mel_fmax not in self.mel_basis:
             mel = librosa_mel_fn(
-                self.sampling_rate,
-                self.filter_length,
-                self.n_mel,
-                self.mel_fmin,
-                self.mel_fmax,
+                sr=self.sampling_rate,
+                n_fft=self.filter_length,
+                n_mels=self.n_mel,
+                fmin=self.mel_fmin,
+                fmax=self.mel_fmax
             )
             self.mel_basis[str(self.mel_fmax) + "_" + str(y.device)] = (
                 torch.from_numpy(mel).float().to(y.device)
             )
+
             self.hann_window[str(y.device)] = torch.hann_window(self.win_length).to(
                 y.device
             )
@@ -497,20 +507,16 @@ class AudioDataset(Dataset):
                 self.mel_basis[str(self.mel_fmax) + "_" + str(y.device)], stft_spec
             )
         )
-
         return mel[0], stft_spec[0]
 
     # This one is significantly slower than "wav_feature_extraction_torchaudio" if num_worker > 1
     def wav_feature_extraction(self, waveform):
         waveform = waveform[0, ...]
         waveform = torch.FloatTensor(waveform)
-
         # log_mel_spec, stft, energy = Audio.tools.get_mel_from_wav(waveform, self.STFT)[0]
         log_mel_spec, stft = self.mel_spectrogram_train(waveform.unsqueeze(0))
-
         log_mel_spec = torch.FloatTensor(log_mel_spec.T)
         stft = torch.FloatTensor(stft.T)
-
         log_mel_spec, stft = self.pad_spec(log_mel_spec), self.pad_spec(stft)
         return log_mel_spec, stft
 
@@ -622,7 +628,7 @@ if __name__ == "__main__":
     dataset = AudioDataset(
         config=config, split="train", waveform_only=False, add_ons=add_ons
     )
-
+    print("AudioLDM-training-finetuning/audioldm_train/utilities/data/dataset.py")
     loader = DataLoader(dataset, batch_size=1, num_workers=0, shuffle=True)
 
     for cnt, each in tqdm(enumerate(loader)):

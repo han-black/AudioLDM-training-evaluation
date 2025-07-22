@@ -1,3 +1,8 @@
+import os
+import sys
+import argparse
+import yaml
+
 import shutil
 import os
 
@@ -5,14 +10,17 @@ import argparse
 import yaml
 import torch
 
-from utilities.data.dataset import AudioDataset
-
+import torch
+import numpy  # Import numpy for allowlisting
 from torch.utils.data import DataLoader
 from pytorch_lightning import seed_everything
-from audioldm_train.utilities.tools import get_restore_step
-from audioldm_train.utilities.model_util import instantiate_from_config
-from audioldm_train.utilities.tools import build_dataset_json_from_list
 
+# Add project root to system path
+sys.path.append(os.path.join(os.path.dirname(__file__), ".."))
+
+from audioldm_train.utilities.data.dataset import AudioDataset
+from audioldm_train.utilities.tools import get_restore_step, build_dataset_json_from_list
+from audioldm_train.utilities.model_util import instantiate_from_config
 
 def infer(dataset_json, configs, config_yaml_path, exp_group_name, exp_name):
     if "seed" in configs.keys():
@@ -109,6 +117,13 @@ if __name__ == "__main__":
         required=False,
         help="The filelist that contain captions (and optionally filenames)",
     )
+    parser.add_argument(
+        "-reload_from_ckpt",
+        "--reload_from_ckpt",
+        type=str,
+        required=True,
+        help="the checkpoint path for the model",
+    )
 
     args = parser.parse_args()
 
@@ -122,7 +137,7 @@ if __name__ == "__main__":
     config_yaml_path = os.path.join(config_yaml)
     config_yaml = yaml.load(open(config_yaml_path, "r"), Loader=yaml.FullLoader)
 
-    if "reload_from_ckpt" is not None:
+    if args.reload_from_ckpt != None:
         config_yaml["reload_from_ckpt"] = args.reload_from_ckpt
 
     infer(dataset_json, config_yaml, config_yaml_path, exp_group_name, exp_name)

@@ -26,9 +26,9 @@ poetry install
 ```
 
 ## Download checkpoints and dataset
-1. Download checkpoints from Google Drive: [link](https://drive.google.com/file/d/1T6EnuAHIc8ioeZ9kB1OZ_WGgwXAVGOZS/view?usp=drive_link). The checkpoints including pretrained VAE, AudioMAE, CLAP, 16kHz HiFiGAN, and 48kHz HiFiGAN.
+1. Download checkpoints (checkpoints.tar) from Google Drive (or from [Zenodo](https://zenodo.org/records/14342967)): [link](https://drive.google.com/file/d/1T6EnuAHIc8ioeZ9kB1OZ_WGgwXAVGOZS/view?usp=drive_link). The checkpoints including pretrained VAE, AudioMAE, CLAP, 16kHz HiFiGAN, and 48kHz HiFiGAN.
 2. Uncompress the checkpoint tar file and place the content into **data/checkpoints/**
-3. Download the preprocessed AudioCaps from Google Drive: [link](https://drive.google.com/file/d/16J1CVu7EZPD_22FxitZ0TpOd__FwzOmx/view?usp=drive_link)
+3. Download the preprocessed AudioCaps (dataset.tar) from Google Drive (or from [Zenodo](https://zenodo.org/records/14342967)): [link](https://drive.google.com/file/d/16J1CVu7EZPD_22FxitZ0TpOd__FwzOmx/view?usp=drive_link)
 4. Similarly, uncompress the dataset tar file and place the content into **data/dataset**
 
 To double check if dataset or checkpoints are ready, run the following command:
@@ -113,20 +113,22 @@ You do not need to resample or pre-segment the audiofile. The dataloader will do
 If you found this tool useful, please consider citing
 
 ```bibtex
+@article{audioldm2-2024taslp,
+  author={Liu, Haohe and Yuan, Yi and Liu, Xubo and Mei, Xinhao and Kong, Qiuqiang and Tian, Qiao and Wang, Yuping and Wang, Wenwu and Wang, Yuxuan and Plumbley, Mark D.},
+  journal={IEEE/ACM Transactions on Audio, Speech, and Language Processing}, 
+  title={AudioLDM 2: Learning Holistic Audio Generation With Self-Supervised Pretraining}, 
+  year={2024},
+  volume={32},
+  pages={2871-2883},
+  doi={10.1109/TASLP.2024.3399607}
+}
+
 @article{liu2023audioldm,
   title={{AudioLDM}: Text-to-Audio Generation with Latent Diffusion Models},
   author={Liu, Haohe and Chen, Zehua and Yuan, Yi and Mei, Xinhao and Liu, Xubo and Mandic, Danilo and Wang, Wenwu and Plumbley, Mark D},
   journal={Proceedings of the International Conference on Machine Learning},
   year={2023}
-}
-```
-
-```bibtex
-@article{liu2023audioldm2,
-  title={{AudioLDM 2}: Learning Holistic Audio Generation with Self-supervised Pretraining},
-  author={Haohe Liu and Qiao Tian and Yi Yuan and Xubo Liu and Xinhao Mei and Qiuqiang Kong and Yuping Wang and Wenwu Wang and Yuxuan Wang and Mark D. Plumbley},
-  journal={arXiv preprint arXiv:2308.05734},
-  year={2023}
+  pages={21450-21474}
 }
 ```
 
